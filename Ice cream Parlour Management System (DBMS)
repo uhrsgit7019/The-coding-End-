@@ -1,0 +1,341 @@
+CREATE TABLE employee (
+    employee_id INT PRIMARY KEY,
+    first_name VARCHAR2(10),
+    last_name VARCHAR2(10),
+    position VARCHAR2(20),
+    hire_date DATE,
+    salary DECIMAL(10, 2)
+);
+
+INSERT ALL
+    INTO employee VALUES (1, 'Bruce', 'Wayne', 'Manager', '15-JAN-2023', 5000.00)
+    INTO employee VALUES (2, 'Tony', 'Stark', 'Stock Manager', '15-FEB-2023', 3200.00)
+    INTO employee VALUES (3, 'Hermione', 'Granger', 'H.R', '10-FEB-2023', 2500.00)
+    INTO employee VALUES (4, 'Harry', 'Potter', 'Sales Associate', '05-MAR-2023', 2800.00)
+    INTO employee VALUES (6, 'Brian', 'O,Conner', 'Accountant', '20-APR-2023', 4500.00)
+	INTO employee VALUES (7, 'Lois', 'Lane', 'Marketing Specialist', '20-APR-2023', 4500.00)
+	INTO employee VALUES (8, 'Barry', 'Allen', 'Cashier', '20-APR-2023', 4500.00)
+SELECT 1 FROM dual;
+
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    first_name VARCHAR2(10),
+    last_name VARCHAR2(10),
+    email_id VARCHAR2(50),
+    phone_no NUMBER(10)
+);
+
+INSERT ALL
+    INTO customers VALUES (2001, 'Alfred', 'Pennyworth', 'Pennyworth@gmail.com', 9867387102)
+    INTO customers VALUES (2002, 'Happy', 'Hogan', 'Hogan@gmail.com', 9820026514)
+    INTO customers VALUES (2003, 'Jimmy', 'Olsen', 'itsJimmy@gmail.com', 8433679210)
+    INTO customers VALUES (2004, 'Hal', 'Jordan', 'HalJordan@gmail.com', 8945671203)
+	INTO customers VALUES (2005, 'John', 'Stewart', 'john_stewart@gmail.com', 759163409)
+	INTO customers VALUES (2006, 'Eddie', 'Brock', 'venom@gmail.com', 9288345321)
+	INTO customers VALUES (2007, 'Ginny', 'Weasly', 'itsginny_weasly@gmail.com', 9761238059)	
+SELECT 1 FROM dual;
+
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    name VARCHAR2(20),
+    description VARCHAR2(50), 
+    price DECIMAL(10, 2),
+    quantity_in_stock INT
+);
+
+INSERT ALL
+    INTO products VALUES (1, 'Milk', 'Pure Dairy Product', 65.00, 225)
+    INTO products VALUES (2, 'Bread', 'Pure Wheat Bakery Product', 20.00, 75)
+    INTO products VALUES (3, 'Eggs', 'Farm Fresh Eggs', 7.00, 500)
+    INTO products VALUES (4, 'Jam', 'Real Fruit Jam', 35.00, 50)
+    INTO products VALUES (5, 'Butter', 'Cholesterol Free Butter', 75.00, 50)
+	INTO products VALUES (6, 'Chocolates', 'Pure Cacao Dark Chocolate', 30.00, 150)
+	INTO products VALUES (7, 'Cheese', 'Fresh Mozzarella Cheese', 120.00, 50)
+	INTO products VALUES (8, 'Biscuits', 'Wheat Flour Chocochips Biscuits', 15.00, 150)
+	INTO products VALUES (9, 'Chips', 'Simple Salted Potato Chips', 10.00, 150)
+	INTO products VALUES (10, 'Cold Drinks', 'Chilled and Fizzy Soft Drinks', 30.00, 200)
+SELECT 1 FROM dual;
+
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_id INT REFERENCES customers(customer_id),
+    order_date DATE,
+    status VARCHAR(20)
+);
+
+INSERT ALL
+    INTO orders VALUES (101, 2001, '31-OCT-2024', 'Completed')
+    INTO orders VALUES (102, 2001, '31-OCT-2024', 'Completed')
+    INTO orders VALUES (103, 2001, '31-OCT-2024', 'Completed')
+    INTO orders VALUES (104, 2002, '1-NOV-2024', 'Completed')
+    INTO orders VALUES (105, 2002, '1-NOV-2024', 'Shipped')
+    INTO orders VALUES (106, 2003, '3-NOV-2024', 'Shipped')
+    INTO orders VALUES (107, 2004, '3-NOV-2024', 'Pending')
+	INTO orders VALUES (109, 2005, '3-NOV-2024', 'Pending')
+	INTO orders VALUES (110, 2006, '3-NOV-2024', 'Pending')
+	INTO orders VALUES (111, 2007, '3-NOV-2024', 'Pending')
+SELECT 1 FROM dual;
+
+CREATE TABLE order_items (
+    order_item_id INT PRIMARY KEY,
+    order_id INT REFERENCES orders(order_id),
+    product_id INT REFERENCES products(product_id),
+    quantity INT,
+    total_price DECIMAL(10, 2)
+);
+
+INSERT ALL
+    INTO order_items VALUES (111, 101, 1, 2, 130)
+    INTO order_items VALUES (112, 102, 2, 2, 40)
+    INTO order_items VALUES (113, 103, 3, 14, 98)
+    INTO order_items VALUES (114, 104, 4, 2, 70)
+    INTO order_items VALUES (115, 105, 5, 2, 150)
+    INTO order_items VALUES (116, 106, 4, 2, 70)
+    INTO order_items VALUES (117, 107, 5, 2, 150)
+SELECT 1 FROM dual;
+
+CREATE TABLE payments (
+    payment_id INT PRIMARY KEY,
+    order_id INT REFERENCES orders(order_id),
+    payment_date DATE,
+    payment_amount DECIMAL(10, 2),
+    status VARCHAR(20)
+);
+
+INSERT ALL
+    INTO payments VALUES (7001, 101, '30-OCT-2024', 130, 'Done')
+    INTO payments VALUES (7002, 102, '30-OCT-2024', 40, 'Done')
+    INTO payments VALUES (7003, 103, '30-OCT-2024', 98, 'Done')
+    INTO payments VALUES (7004, 104, '31-OCT-2024', 70, 'Done')
+    INTO payments VALUES (7005, 105, '31-OCT-2024', 150, 'Pending')
+    INTO payments VALUES (7006, 106, '2-NOV-2024', 70, 'Pending')
+    INTO payments VALUES (7007, 107, '3-NOV-2024', 150, 'Pending')
+SELECT 1 FROM dual;
+
+CREATE TRIGGER update_stock
+AFTER INSERT ON order_items
+FOR EACH ROW
+BEGIN
+    UPDATE products
+    SET quantity_in_stock = quantity_in_stock - :NEW.quantity
+    WHERE product_id = :NEW.product_id;
+END;
+/
+
+CREATE VIEW order_summary AS 
+SELECT o.order_id, c.first_name AS customer_name, o.order_date, o.status, SUM(oi.total_price) AS total_order_price FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY o.order_id, c.first_name, o.order_date, o.status;
+
+CREATE VIEW detailed_order_info AS
+SELECT o.order_id, c.first_name, c.last_name, p.name AS product_name, oi.quantity, oi.total_price, o.status, p.price, p.quantity_in_stock FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id;
+
+DECLARE
+    cust_name VARCHAR2(100);
+    product_name VARCHAR2(100);
+    order_status VARCHAR2(20);
+    payment_status VARCHAR2(20);
+    h_rownum NUMBER(3);
+    total_rows NUMBER(3);
+    CURSOR cur1 IS
+        SELECT
+            ROWNUM,
+            c.first_name || ' ' || c.last_name AS cust_name,
+            p.name AS product_name,
+            o.status AS order_status,
+            pay.status AS payment_status
+        FROM
+            customers c
+            JOIN orders o ON c.customer_id = o.customer_id
+            JOIN order_items oi ON o.order_id = oi.order_id
+            JOIN products p ON oi.product_id = p.product_id
+            LEFT JOIN payments pay ON o.order_id = pay.order_id;
+BEGIN
+
+    DBMS_OUTPUT.PUT_LINE( CHR(9) || CHR(9) || 'Customer Name' || CHR(9) || CHR(9) || 'Product Name' || CHR(9) || CHR(9) || 'Order Status' || CHR(9) || CHR(9) || 'PAYMENT STATUS');
+    DBMS_OUTPUT.PUT_LINE( CHR(9) || CHR(9) || '==============' || CHR(9) || CHR(9) || '============' || CHR(9) || CHR(9) ||  '============' || CHR(9) || CHR(9) ||  '============');
+
+    OPEN cur1;
+    LOOP
+        FETCH cur1 INTO h_rownum, cust_name, product_name, order_status, payment_status;
+        EXIT WHEN cur1%NOTFOUND;
+
+        DBMS_OUTPUT.PUT_LINE('Record No. ' || h_rownum || CHR(9) || cust_name || CHR(9) || CHR(9) || product_name || CHR(9) || CHR(9) || CHR(9) || order_status || CHR(9) || CHR(9) || payment_status);
+    END LOOP;
+    
+    total_rows := cur1%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE(CHR(10));
+    DBMS_OUTPUT.PUT_LINE(total_rows || ' customer records selected');
+
+    CLOSE cur1;
+END;
+/
+
+CREATE SYNONYM emp_syn FOR employee;
+CREATE SYNONYM cust_syn FOR customers;
+
+DECLARE
+    v_employee_id INT;
+    v_first_name VARCHAR2(10) := '&first_name';
+    v_last_name VARCHAR2(10);
+    v_position VARCHAR2(20);
+    v_hire_date DATE;
+    v_salary DECIMAL(10, 2);
+    
+BEGIN
+    SELECT employee_id, last_name, position, hire_date, salary 
+    INTO v_employee_id, v_last_name, v_position, v_hire_date, v_salary
+    FROM employee
+    WHERE first_name = v_first_name;
+    
+    DBMS_OUTPUT.PUT_LINE(CHR(9) || 'Employee ID' || CHR(9) || 'First Name' || CHR(9) || 'Last Name' || CHR(9) || 'Position' || CHR(9) || CHR(9) || 'Hire Date' || CHR(9) || 'Salary');
+    DBMS_OUTPUT.PUT_LINE(CHR(9) || '===========' || CHR(9) || '===========' || CHR(9) || '==========' || CHR(9) || '==========' || CHR(9) || CHR(9) || '=========' || CHR(9) || '===========');
+    
+    DBMS_OUTPUT.PUT_LINE(CHR(9) || v_employee_id || CHR(9) || CHR(9) || v_first_name || CHR(9) || CHR(9) || v_last_name || CHR(9) || CHR(9) || v_position || CHR(9) || CHR(9) || v_hire_date || CHR(9) || CHR(9) || v_salary);
+    
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        DBMS_OUTPUT.PUT_LINE('Error: Employee with this first name not found.');
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('An unexpected error occurred.');
+    
+END;
+/
+
+
+CREATE OR REPLACE PROCEDURE order_placement (
+    v_item_name IN VARCHAR2,
+    v_quantity IN INT,
+    v_last_name IN VARCHAR2,
+    v_email_id IN VARCHAR2,
+    v_phone_no IN NUMBER,
+    v_payment_status IN VARCHAR2
+) IS
+    v_product_id INT;
+    v_total_price DECIMAL(10, 2);
+    v_customer_id INT;
+    v_order_id INT;
+    v_new_quantity_in_stock INT;
+BEGIN
+    SELECT product_id, price INTO v_product_id, v_total_price
+    FROM scott.products
+    WHERE name = v_item_name;
+
+    SELECT NVL(MAX(customer_id), 0) + 1 INTO v_customer_id FROM scott.customers;
+
+    INSERT INTO scott.customers (customer_id, first_name, last_name, email_id, phone_no)
+    VALUES (v_customer_id, USER, v_last_name, v_email_id, v_phone_no);
+
+    SELECT NVL(MAX(order_id), 0) + 1 INTO v_order_id FROM scott.orders;
+
+    INSERT INTO scott.orders (order_id, customer_id, order_date, status)
+    VALUES (v_order_id, v_customer_id, SYSDATE, 'Pending');
+
+    INSERT INTO scott.order_items (order_item_id, order_id, product_id, quantity, total_price)
+    VALUES ((SELECT NVL(MAX(order_item_id), 0) + 1 FROM scott.order_items), v_order_id, v_product_id, v_quantity, v_total_price * v_quantity);
+
+    IF UPPER(v_payment_status) = 'DONE' THEN
+        INSERT INTO scott.payments (payment_id, order_id, payment_date, payment_amount, status)
+        VALUES ((SELECT NVL(MAX(payment_id), 0) + 1 FROM scott.payments), v_order_id, SYSDATE, v_total_price * v_quantity, 'Done');
+
+        UPDATE scott.orders SET status = 'Shipped' WHERE order_id = v_order_id;
+    ELSE
+        UPDATE scott.orders SET status = 'Pending' WHERE order_id = v_order_id;
+    END IF;
+
+    UPDATE scott.products
+    SET quantity_in_stock = quantity_in_stock - v_quantity
+    WHERE product_id = v_product_id
+    RETURNING quantity_in_stock INTO v_new_quantity_in_stock;
+
+    COMMIT;
+	
+	DBMS_OUTPUT.PUT_LINE('	');
+	DBMS_OUTPUT.PUT_LINE( 'Order placed successfully : ' || CHR(9) || 'Customer Name' || CHR(9) || CHR(9) || 'Phone No.' || CHR(9) || CHR(9) || 'Product Ordered' || CHR(9) || CHR(9) || 'Order ID' || CHR(9) || 'Payment Amount' || CHR(9) || 'Payment Status');
+	DBMS_OUTPUT.PUT_LINE( CHR(9) || CHR(9) || CHR(9) || CHR(9) || '==============' || CHR(9) || CHR(9) || '============' || CHR(9) || CHR(9) ||  '============' || CHR(9) || CHR(9) ||  '============' || CHR(9) || '============' || CHR(9) ||  '============');
+	
+	DBMS_OUTPUT.PUT_LINE(CHR(9) || CHR(9) || CHR(9) || CHR(9) || user || ' ' || v_last_name || CHR(9) || CHR(9) || v_phone_no || CHR(9) || CHR(9) || v_item_name || CHR(9) || CHR(9) || CHR(9) || v_order_id || CHR(9) || CHR(9) || v_total_price * v_quantity || CHR(9) || CHR(9) || v_payment_status);
+END order_placement;
+/
+
+EXEC order_placement('Jam', 2, 'Lang', 'X-ConSecurityConsultants@gmail.com', 1230984756, 'Pending');
+
+CREATE OR REPLACE FUNCTION calc_discount(
+    p_order_id IN INT
+) RETURN VARCHAR2 IS
+    v_product_name VARCHAR2(20);
+    v_quantity INT;
+    v_price DECIMAL(10, 2);
+    v_total_price DECIMAL(10, 2);
+    v_discount_applicable VARCHAR2(3);
+    v_discounted_price DECIMAL(10, 2);
+    v_output VARCHAR2(200);
+BEGIN
+    SELECT p.name, oi.quantity, p.price
+    INTO v_product_name, v_quantity, v_price
+    FROM order_items oi
+    JOIN products p ON oi.product_id = p.product_id
+    WHERE oi.order_id = p_order_id;
+
+    v_total_price := v_price * v_quantity;
+
+    v_discount_applicable := CASE WHEN v_total_price > 500 THEN 'Yes' ELSE 'No' END;
+
+    IF v_total_price > 500 THEN
+        v_discounted_price := v_total_price - (v_total_price * 10 / 100);
+    ELSE
+        v_discounted_price := v_total_price; -- No discount if total price is 500 or less
+    END IF;
+
+    v_output := CHR(9) || 'Product Name' || CHR(9) || 'Quantity' || CHR(9) || 'Total Price' || CHR(9) || 'Discount Applicable' || CHR(9) || 'Discounted Price' || CHR(10) ||
+                CHR(9) || '=============' || CHR(9) || '========' || CHR(9) || '===========' || CHR(9) || '===================' || CHR(9) || '===============' || CHR(10) ||
+                CHR(9) || v_product_name || CHR(9) || CHR(9) || v_quantity || CHR(9) || CHR(9) || v_total_price || CHR(9) || CHR(9) || v_discount_applicable || CHR(9) || CHR(9) || CHR(9) || v_discounted_price;
+
+    RETURN v_output;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN 'Error: No data found for the provided order ID.';
+    WHEN OTHERS THEN
+        RETURN 'An unexpected error occurred.';
+END calc_discount;
+/
+
+exec calc_discount;
+
+	set pagesize 20
+	set linesize 90
+        set colsep " | "
+	set underline "="
+	column name format a20 heading 'PRODUCTS AVAILABLE'
+	column description format a50 heading 'DESCRIPTION'
+	column price format 999.99 heading 'PRODUCT PRICE'
+	ttitle center 'WELCOME TO GREEN BASKET' skip 1 
+	btitle LEFT 'CONTACT INFO : 8459671203' right 'FREE HOME DELIVERY' FORMAT 99 
+	select name, description, price from products;
+	
+	set pagesize 17
+	set linesize 90
+	set colsep " | "
+	set underline "="
+	column employee_name format a20 heading 'EMPLOYEE NAME'
+	column position format a25 heading 'DESIGNATION'
+	column salary format 9999 heading 'SALARY'
+	column hire_date format a15 heading 'JOINING DATE'
+	ttitle center 'GREEN BASKET EMPLOYEES REPORT' skip 2
+	btitle LEFT 'CONFIDENTIAL DATA' right 'ANNUAL REPORT No.1' FORMAT 99 
+	select first_name || ' ' || last_name as employee_name, position, salary, hire_date from employee;
+
+	
+	SELECT object_name FROM user_objects WHERE object_type = 'TRIGGER';
+
+	DELETE FROM scott.order_items WHERE order_id IN ( SELECT order_id FROM scott.orders WHERE customer_id IN (2001));
+
+	DELETE FROM scott.orders WHERE customer_id IN (2001);
+	
+	DELETE FROM scott.customers WHERE customer_id IN (2001);
+
+	DELETE FROM scott.payments WHERE payment_id IN (7001);
